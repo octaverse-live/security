@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ir_cron_audit_seal" model="ir.cron">
+        <field name="name">Audit Log: seal new entries into the hash chain</field>
+        <field name="model_id" ref="model_audit_log"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_seal()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+    </record>
+    <record id="ir_cron_audit_verify" model="ir.cron">
+        <field name="name">Audit Log: verify the hash chain</field>
+        <field name="model_id" ref="model_audit_log"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_verify()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+    <record id="ir_cron_audit_purge" model="ir.cron">
+        <field name="name">Audit Log: archive and purge entries past retention</field>
+        <field name="model_id" ref="model_audit_log"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_purge()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+    <record id="ir_cron_audit_siem" model="ir.cron">
+        <field name="name">Audit Log: send entries to the SIEM webhook</field>
+        <field name="model_id" ref="model_audit_log"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_siem_push()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+    </record>
+</odoo>

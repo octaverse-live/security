@@ -1,0 +1,33 @@
+{
+    "name": "Security Auditor",
+    "summary": "Scan Odoo for security gaps: weak logins, excess rights, risky settings, exposed data and unsafe "
+               "custom code. Scored findings, one-click fixes, reports.",
+    "description": "Runs a library of security checks against your Odoo 20 database, server configuration and custom "
+                   "code, scores the result, and tracks every finding until it is fixed or its risk is accepted.",
+    "version": "20.0.1.0.0",
+    "category": "Administration",
+    "author": "Octaverse",
+    "website": "https://octaverse.live/knowledge-hub/odoo-security-audit-checklist",
+    "support": "support@octaverse.live",
+    "license": "LGPL-3",
+    "depends": ["base_setup", "mail", "web"],
+    "data": [
+        "security/security.xml",
+        "security/ir.access.csv",
+        "data/security_check_data.xml",
+        "data/ir_cron_data.xml",
+        "data/mail_template_data.xml",
+        "wizard/finding_decision_views.xml",
+        "report/security_reports.xml",
+        "views/security_finding_views.xml",
+        "views/security_scan_views.xml",
+        "views/security_check_views.xml",
+        "views/res_config_settings_views.xml",
+        "views/menus.xml",
+    ],
+    "images": ["static/description/banner.png"],
+    "application": True,
+    "installable": True,
+    "price": 0,
+    "currency": "USD",
+}

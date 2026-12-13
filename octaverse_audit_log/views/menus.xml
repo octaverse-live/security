@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_audit_root" name="Audit Log" web_icon="octaverse_audit_log,static/description/icon.png"
+              sequence="95" groups="group_security_officer"/>
+    <menuitem id="menu_audit_log" name="Audit Log" parent="menu_audit_root" sequence="10"/>
+    <menuitem id="menu_audit_log_all" name="All Entries" parent="menu_audit_log" action="action_audit_log" sequence="10"/>
+    <menuitem id="menu_audit_log_security" name="Security Changes" parent="menu_audit_log" action="action_audit_log_security" sequence="20"/>
+    <menuitem id="menu_audit_log_access" name="Exports and Prints" parent="menu_audit_log" action="action_audit_log_access" sequence="30"/>
+    <menuitem id="menu_audit_login" name="Login History" parent="menu_audit_root" action="action_audit_login" sequence="20"/>
+    <menuitem id="menu_audit_alert" name="Alerts" parent="menu_audit_root" action="action_audit_alert" sequence="30"/>
+    <menuitem id="menu_audit_config" name="Configuration" parent="menu_audit_root" sequence="90"/>
+    <menuitem id="menu_audit_settings" name="Settings" parent="menu_audit_config" action="action_audit_settings" sequence="5" groups="base.group_system"/>
+    <menuitem id="menu_audit_rule" name="Audit Rules" parent="menu_audit_config" action="action_audit_rule" sequence="10"/>
+    <menuitem id="menu_audit_verify" name="Verify Integrity" parent="menu_audit_config" action="action_audit_verify" sequence="20"/>
+</odoo>

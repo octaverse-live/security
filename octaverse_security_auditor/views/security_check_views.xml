@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="security_check_view_list" model="ir.ui.view">
+        <field name="name">security.check.list</field>
+        <field name="model">security.check</field>
+        <field name="arch" type="xml">
+            <list string="Checks" create="0">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="category"/>
+                <field name="severity" widget="badge" decoration-danger="severity in ('critical', 'high')"
+                       decoration-warning="severity == 'medium'" decoration-info="severity == 'low'"/>
+                <field name="scan_type" optional="show"/>
+                <field name="threshold" optional="show"/>
+                <field name="can_fix" optional="show"/>
+                <field name="open_count"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="security_check_view_form" model="ir.ui.view">
+        <field name="name">security.check.form</field>
+        <field name="model">security.check</field>
+        <field name="arch" type="xml">
+            <form string="Check" create="0">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_findings" type="object" class="oe_stat_button" icon="fa-list">
+                            <field name="open_count" widget="statinfo" string="Open"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Off" bg_color="text-bg-secondary" invisible="active"/>
+                    <div class="oe_title">
+                        <div class="text-muted"><field name="code" readonly="1"/></div>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="category"/>
+                            <field name="severity"/>
+                            <field name="scan_type"/>
+                        </group>
+                        <group>
+                            <field name="threshold" invisible="not threshold_label"/>
+                            <field name="threshold_label" invisible="1"/>
+                            <div class="text-muted" invisible="not threshold_label" colspan="2"><field name="threshold_label" readonly="1" class="oe_inline"/></div>
+                            <field name="can_fix"/>
+                            <field name="skip_on_odoo_sh"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="What It Checks" name="description"><field name="description" nolabel="1"/></page>
+                        <page string="How to Fix" name="remediation"><field name="remediation" nolabel="1"/></page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="security_check_view_search" model="ir.ui.view">
+        <field name="name">security.check.search</field>
+        <field name="model">security.check</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <filter name="filter_inactive" string="Off" domain="[('active', '=', False)]"/>
+                <group><filter name="group_category" string="Category" context="{'group_by': 'category'}"/></group>
+            </search>
+        </field>
+    </record>
+    <record id="action_security_check" model="ir.actions.act_window">
+        <field name="name">Check Library</field>
+        <field name="res_model">security.check</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{}</field>
+    </record>
+</odoo>

@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_security_check,security.check auditor,security.check,group_security_auditor,cru,
+access_security_scan,security.scan auditor,security.scan,group_security_auditor,cru,
+access_security_scan_result,security.scan.result auditor,security.scan.result,group_security_auditor,cr,
+access_security_finding,security.finding auditor,security.finding,group_security_auditor,cru,
+access_security_finding_decision,security.finding.decision auditor,security.finding.decision,group_security_auditor,crud,

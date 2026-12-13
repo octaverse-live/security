@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="audit_log_view_list" model="ir.ui.view">
+        <field name="name">audit.log.list</field>
+        <field name="model">audit.log</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="operation" widget="badge"
+                       decoration-success="operation == 'create'" decoration-info="operation == 'write'"
+                       decoration-danger="operation in ('unlink', 'purge')"
+                       decoration-warning="operation in ('export', 'print', 'restore')"
+                       decoration-muted="operation == 'read'"/>
+                <field name="model_id" optional="show"/>
+                <field name="res_name"/>
+                <field name="change_summary" string="Changes"/>
+                <field name="origin" optional="show"/>
+                <field name="ip" optional="show"/>
+                <field name="is_sudo" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="request_id" optional="hide"/>
+                <field name="seal_seq" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="audit_log_view_form" model="ir.ui.view">
+        <field name="name">audit.log.form</field>
+        <field name="model">audit.log</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <field name="can_restore" invisible="1"/>
+                    <button name="action_restore" type="object" string="Restore Previous Values" invisible="not can_restore"
+                            confirm="Write the old values back to this record? The restore is logged too."
+                            groups="octaverse_audit_log.group_security_officer"/>
+                    <button name="action_open_record" type="object" string="Open Record"
+                            invisible="operation in ('unlink', 'purge') or not res_id"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <div class="text-muted"><field name="model_id" readonly="1"/></div>
+                        <h1><field name="operation" class="me-2"/> <field name="res_name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Who and when">
+                            <field name="date"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="is_sudo"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="res_id"/>
+                        </group>
+                        <group string="From where">
+                            <field name="origin"/>
+                            <field name="ip"/>
+                            <field name="route"/>
+                            <field name="user_agent"/>
+                            <field name="session_hash"/>
+                            <field name="request_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Changes" name="changes" invisible="not line_ids">
+                            <field name="line_ids">
+                                <list create="0" edit="0" delete="0" decoration-muted="masked">
+                                    <field name="field_label" string="Field"/>
+                                    <field name="field_name" optional="hide"/>
+                                    <field name="old_display" decoration-danger="old_display and parent.operation == 'write'"/>
+                                    <field name="new_display" decoration-success="new_display and parent.operation == 'write'"/>
+                                    <field name="masked" optional="show"/>
+                                    <field name="restorable" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Details" name="details" invisible="not details">
+                            <group invisible="not record_count"><field name="record_count"/></group>
+                            <field name="details" nolabel="1"/>
+                        </page>
+                        <page string="Integrity" name="integrity">
+                            <group>
+                                <field name="seal_seq"/>
+                                <field name="sealed_date"/>
+                                <field name="content_hash"/>
+                                <field name="prev_hash"/>
+                                <field name="chain_hash"/>
+                            </group>
+                            <p class="text-muted">Each entry's hash covers its content and the previous entry's hash, so
+                                editing or removing any entry breaks the chain. Verify it from Audit Log › Verify Integrity.</p>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="audit_log_view_search" model="ir.ui.view">
+        <field name="name">audit.log.search</field>
+        <field name="model">audit.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="res_name"/>
+                <field name="user_id"/>
+                <field name="model_id"/>
+                <field name="ip"/>
+                <field name="request_id"/>
+                <field name="line_ids" string="Changed Field" filter_domain="[('line_ids.field_label', 'ilike', self)]"/>
+                <filter name="today" string="Today" domain="[('date', '&gt;=', 'today')]"/>
+                <filter name="date" string="Date" date="date"/>
+                <separator/>
+                <filter name="changes" string="Changes" domain="[('operation', 'in', ('create', 'write', 'unlink'))]"/>
+                <filter name="deletions" string="Deletions" domain="[('operation', '=', 'unlink')]"/>
+                <filter name="access" string="Exports and Prints" domain="[('operation', 'in', ('export', 'print'))]"/>
+                <filter name="reads" string="Record Opens" domain="[('operation', '=', 'read')]"/>
+                <separator/>
+                <filter name="security" string="Security Changes"
+                        domain="[('model', 'in', ('res.users', 'res.groups', 'ir.access', 'ir.config_parameter', 'ir.cron', 'ir.actions.server', 'base.automation', 'ir.module.module', 'audit.rule', 'res.users.apikeys'))]"/>
+                <filter name="sudo" string="As Superuser" domain="[('is_sudo', '=', True)]"/>
+                <filter name="api" string="API Calls" domain="[('origin', 'in', ('jsonrpc', 'xmlrpc', 'json2'))]"/>
+                <group>
+                    <filter name="group_user" string="User" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_model" string="Model" context="{'group_by': 'model'}"/>
+                    <filter name="group_operation" string="Operation" context="{'group_by': 'operation'}"/>
+                    <filter name="group_origin" string="Origin" context="{'group_by': 'origin'}"/>
+                    <filter name="group_ip" string="IP Address" context="{'group_by': 'ip'}"/>
+                    <filter name="group_request" string="Request" context="{'group_by': 'request_id'}"/>
+                    <filter name="group_date" string="Day" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="audit_log_view_pivot" model="ir.ui.view">
+        <field name="name">audit.log.pivot</field>
+        <field name="model">audit.log</field>
+        <field name="arch" type="xml">
+            <pivot string="Audit Log" sample="1">
+                <field name="user_id" type="row"/>
+                <field name="operation" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="audit_log_view_graph" model="ir.ui.view">
+        <field name="name">audit.log.graph</field>
+        <field name="model">audit.log</field>
+        <field name="arch" type="xml">
+            <graph string="Audit Log" type="bar" stacked="1" sample="1">
+                <field name="date" interval="day"/>
+                <field name="operation"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_audit_log" model="ir.actions.act_window">
+        <field name="name">Audit Log</field>
+        <field name="res_model">audit.log</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing logged yet</p>
+            <p>Security changes (users, groups, access rights, system parameters, scheduled and server actions, modules)
+                are logged automatically. Add audit rules for the business records you want to follow.</p>
+        </field>
+    </record>
+
+    <record id="action_audit_log_access" model="ir.actions.act_window">
+        <field name="name">Exports and Prints</field>
+        <field name="res_model">audit.log</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="context">{'search_default_access': 1}</field>
+    </record>
+
+    <record id="action_audit_log_security" model="ir.actions.act_window">
+        <field name="name">Security Changes</field>
+        <field name="res_model">audit.log</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="context">{'search_default_security': 1}</field>
+    </record>
+
+    <record id="action_audit_verify" model="ir.actions.server">
+        <field name="name">Verify Integrity</field>
+        <field name="model_id" ref="model_audit_log"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_verify_chain()</field>
+        <field name="group_ids" eval="[Command.link(ref('group_security_officer'))]"/>
+    </record>
+</odoo>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_security_officer" model="res.groups">
+        <field name="name">Security Officer</field>
+        <field name="comment">Reads the audit log, login history and alerts, manages audit rules and restores previous values.</field>
+        <field name="implied_by_ids" eval="[Command.link(ref('base.group_system'))]"/>
+    </record>
+</odoo>

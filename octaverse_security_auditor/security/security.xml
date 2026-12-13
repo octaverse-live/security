@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_security_auditor" model="res.groups">
+        <field name="name">Security Auditor</field>
+        <field name="comment">Runs security scans, sees findings and evidence, applies fixes and accepts risks.</field>
+        <field name="implied_by_ids" eval="[Command.link(ref('base.group_system'))]"/>
+    </record>
+</odoo>

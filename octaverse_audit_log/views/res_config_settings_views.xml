@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_audit" model="ir.ui.view">
+        <field name="name">res.config.settings.form.audit</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Audit Log" name="octaverse_audit_log" groups="octaverse_audit_log.group_security_officer">
+                    <block title="What is logged" name="audit_rules_block">
+                        <setting id="audit_rules" string="Audit rules"
+                                 help="Security changes are always logged. Rules add the business records you choose.">
+                            <div class="mt8">
+                                <field name="audit_rule_count" class="fw-bold"/> active rule(s)
+                                <button name="action_audit_rules" type="object" string="Audit Rules" icon="arrow_forward"
+                                        class="btn-link ms-2"/>
+                            </div>
+                        </setting>
+                        <setting id="audit_integrity" string="Integrity"
+                                 help="Entries are chained by SHA-256 hashes and verified daily.">
+                            <div class="mt8"><field name="audit_last_verify"/></div>
+                            <button name="action_audit_verify" type="object" string="Verify Now" icon="check" class="btn-link"/>
+                        </setting>
+                    </block>
+                    <block title="Logins" name="audit_login_block">
+                        <setting id="audit_failed_logins" string="Failed login alert"
+                                 help="Alert Security Officers after this many failed logins for one login or one IP address">
+                            <div class="d-flex align-items-center gap-2 mt8">
+                                <field name="audit_failed_login_threshold" class="w-25"/>
+                                <span>failed logins within</span>
+                                <field name="audit_failed_login_minutes" class="w-25"/>
+                                <span>minutes</span>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Retention" name="audit_retention_block">
+                        <setting id="audit_retention" string="Keep entries"
+                                 help="Entries past retention are archived to a compressed file, then removed. 0 keeps them forever. Each rule has its own period.">
+                            <div class="d-flex align-items-center gap-2 mt8">
+                                <span>Security changes</span><field name="audit_security_retention_days" class="w-25"/><span>days</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 mt8">
+                                <span>Login history</span><field name="audit_login_retention_days" class="w-25"/><span>days</span>
+                            </div>
+                        </setting>
+                        <setting id="audit_legal_hold" string="Legal hold"
+                                 help="Nothing is removed while legal hold is on, whatever the retention periods">
+                            <field name="audit_legal_hold"/>
+                        </setting>
+                    </block>
+                    <block title="SIEM" name="audit_siem_block">
+                        <setting id="audit_siem" string="Send to a SIEM"
+                                 help="Entries are posted as JSON to this HTTPS endpoint every 5 minutes, in chain order; failed sends are retried">
+                            <field name="audit_siem_url" placeholder="https://siem.example.com/odoo-audit"/>
+                            <div class="mt8" invisible="not audit_siem_url">
+                                <field name="audit_siem_token" password="True" placeholder="Bearer token (optional)"/>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_audit_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'octaverse_audit_log'}</field>
+    </record>
+</odoo>

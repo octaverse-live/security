@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_audit_rule_officer,audit.rule.officer,audit.rule,group_security_officer,crud,
+access_audit_log_officer,audit.log.officer,audit.log,group_security_officer,r,
+access_audit_log_line_officer,audit.log.line.officer,audit.log.line,group_security_officer,r,
+access_audit_login_officer,audit.login.officer,audit.login,group_security_officer,r,
+access_audit_alert_officer,audit.alert.officer,audit.alert,group_security_officer,ru,
+rule_audit_log_company,Audit log multi-company,audit.log,,r,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"

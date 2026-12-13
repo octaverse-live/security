@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_security_root" name="Security Auditor" web_icon="octaverse_security_auditor,static/description/icon.png"
+              sequence="96" groups="group_security_auditor"/>
+    <menuitem id="menu_security_overview" name="Overview" parent="menu_security_root" action="action_security_overview" sequence="10"/>
+    <menuitem id="menu_security_findings" name="Findings" parent="menu_security_root" action="action_security_finding" sequence="20"/>
+    <menuitem id="menu_security_scans" name="Scans" parent="menu_security_root" sequence="30"/>
+    <menuitem id="menu_security_run" name="Run Scan" parent="menu_security_scans" action="action_security_run_scan" sequence="10"/>
+    <menuitem id="menu_security_run_code" name="Scan Custom Code" parent="menu_security_scans" action="action_security_run_code_scan" sequence="20"/>
+    <menuitem id="menu_security_history" name="Scan History" parent="menu_security_scans" action="action_security_scan" sequence="30"/>
+    <menuitem id="menu_security_config" name="Configuration" parent="menu_security_root" sequence="90"/>
+    <menuitem id="menu_security_settings" name="Settings" parent="menu_security_config" action="action_security_settings" sequence="5" groups="base.group_system"/>
+    <menuitem id="menu_security_checks" name="Check Library" parent="menu_security_config" action="action_security_check" sequence="10"/>
+</odoo>

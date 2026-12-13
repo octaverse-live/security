@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="security_finding_view_list" model="ir.ui.view">
+        <field name="name">security.finding.list</field>
+        <field name="model">security.finding</field>
+        <field name="arch" type="xml">
+            <list string="Findings" decoration-muted="state in ('fixed', 'false_positive')" sample="1">
+                <field name="severity" widget="badge" decoration-danger="severity in ('critical', 'high')"
+                       decoration-warning="severity == 'medium'" decoration-info="severity == 'low'"/>
+                <field name="check_code" string="Check"/>
+                <field name="name"/>
+                <field name="category" optional="show"/>
+                <field name="owner_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="due_date" optional="show" decoration-danger="is_overdue"/>
+                <field name="is_overdue" column_invisible="1"/>
+                <field name="found_date" optional="show"/>
+                <field name="state" widget="badge" decoration-danger="state == 'open'" decoration-warning="state == 'accepted'"
+                       decoration-success="state == 'fixed'" decoration-muted="state == 'false_positive'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="security_finding_view_form" model="ir.ui.view">
+        <field name="name">security.finding.form</field>
+        <field name="model">security.finding</field>
+        <field name="arch" type="xml">
+            <form string="Finding">
+                <header>
+                    <button name="action_fix_confirm" type="object" class="btn-primary" invisible="not can_fix or state not in ('open', 'accepted')"
+                            string="Fix It"/>
+                    <button name="action_mark_fixed" type="object" string="Mark as Fixed" invisible="state not in ('open', 'accepted')"/>
+                    <button name="action_accept_risk" type="object" string="Accept Risk" invisible="state != 'open'"/>
+                    <button name="action_false_positive" type="object" string="False Positive" invisible="state != 'open'"/>
+                    <button name="action_reopen" type="object" string="Reopen" invisible="state == 'open'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,fixed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_record" type="object" class="oe_stat_button" icon="fa-external-link"
+                                invisible="not record_ref" string="Open Record"/>
+                    </div>
+                    <widget name="web_ribbon" title="Accepted" bg_color="text-bg-warning" invisible="state != 'accepted'"/>
+                    <widget name="web_ribbon" title="Fixed" bg_color="text-bg-success" invisible="state != 'fixed'"/>
+                    <div class="oe_title">
+                        <label for="name" string="Finding"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="check_id"/>
+                            <field name="severity" widget="badge" decoration-danger="severity in ('critical', 'high')"
+                                   decoration-warning="severity == 'medium'" decoration-info="severity == 'low'"/>
+                            <field name="category"/>
+                            <field name="record_ref" invisible="not record_ref"/>
+                            <field name="location" invisible="not location"/>
+                        </group>
+                        <group>
+                            <field name="owner_id" widget="many2one_avatar_user"/>
+                            <field name="due_date"/>
+                            <field name="first_seen"/>
+                            <field name="last_seen"/>
+                            <field name="fixed_date" invisible="not fixed_date"/>
+                            <field name="fix_verified" invisible="state != 'fixed'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Evidence" name="evidence">
+                            <field name="evidence" nolabel="1"/>
+                        </page>
+                        <page string="How to Fix" name="remediation">
+                            <field name="remediation" nolabel="1"/>
+                            <div invisible="not can_fix" class="mt-3 text-muted">
+                                One-click fix: <field name="fix_label" class="fw-bold"/>
+                            </div>
+                        </page>
+                        <page string="Decision" name="decision" invisible="state not in ('accepted', 'false_positive')">
+                            <group>
+                                <field name="accept_reason" invisible="state != 'accepted'"/>
+                                <field name="accept_approver_id" invisible="state != 'accepted'"/>
+                                <field name="accept_until" invisible="state != 'accepted'"/>
+                                <field name="fp_reason" invisible="state != 'false_positive'"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="security_finding_view_search" model="ir.ui.view">
+        <field name="name">security.finding.search</field>
+        <field name="model">security.finding</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="check_id"/>
+                <field name="owner_id"/>
+                <field name="evidence"/>
+                <filter name="filter_active" string="Open and Accepted" domain="[('state', 'in', ('open', 'accepted'))]"/>
+                <filter name="filter_open" string="Open" domain="[('state', '=', 'open')]"/>
+                <filter name="filter_accepted" string="Accepted Risks" domain="[('state', '=', 'accepted')]"/>
+                <filter name="filter_fixed" string="Fixed" domain="[('state', '=', 'fixed')]"/>
+                <filter name="filter_fp" string="False Positives" domain="[('state', '=', 'false_positive')]"/>
+                <separator/>
+                <filter name="filter_critical" string="Critical and High" domain="[('severity', 'in', ('critical', 'high'))]"/>
+                <filter name="filter_overdue" string="Overdue" domain="[('is_overdue', '=', True)]"/>
+                <filter name="filter_mine" string="Mine" domain="[('owner_id', '=', uid)]"/>
+                <filter name="filter_unassigned" string="Unassigned" domain="[('owner_id', '=', False), ('state', '=', 'open')]"/>
+                <group>
+                    <filter name="group_severity" string="Severity" context="{'group_by': 'severity'}"/>
+                    <filter name="group_category" string="Category" context="{'group_by': 'category'}"/>
+                    <filter name="group_check" string="Check" context="{'group_by': 'check_id'}"/>
+                    <filter name="group_owner" string="Owner" context="{'group_by': 'owner_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="security_finding_view_pivot" model="ir.ui.view">
+        <field name="name">security.finding.pivot</field>
+        <field name="model">security.finding</field>
+        <field name="arch" type="xml">
+            <pivot string="Findings">
+                <field name="category" type="row"/>
+                <field name="severity" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_security_finding" model="ir.actions.act_window">
+        <field name="name">Findings</field>
+        <field name="res_model">security.finding</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="context">{'search_default_filter_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No findings yet</p>
+            <p>Run a scan from Security Auditor › Overview.</p>
+        </field>
+    </record>
+
+    <record id="action_security_finding_fix" model="ir.actions.server">
+        <field name="name">Fix It</field>
+        <field name="model_id" ref="model_security_finding"/>
+        <field name="binding_model_id" ref="model_security_finding"/>
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[Command.link(ref('group_security_auditor'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_fix_confirm()</field>
+    </record>
+    <record id="action_security_finding_accept" model="ir.actions.server">
+        <field name="name">Accept Risk</field>
+        <field name="model_id" ref="model_security_finding"/>
+        <field name="binding_model_id" ref="model_security_finding"/>
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[Command.link(ref('group_security_auditor'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_accept_risk()</field>
+    </record>
+</odoo>

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="audit_rule_view_list" model="ir.ui.view">
+        <field name="name">audit.rule.list</field>
+        <field name="model">audit.rule</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="model_id"/>
+                <field name="model_name" optional="show"/>
+                <field name="log_create" string="Create"/>
+                <field name="log_write" string="Change"/>
+                <field name="log_unlink" string="Delete"/>
+                <field name="log_read" string="Open"/>
+                <field name="log_export" string="Export"/>
+                <field name="log_print" string="Print"/>
+                <field name="field_mode"/>
+                <field name="retention_days"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="audit_rule_view_form" model="ir.ui.view">
+        <field name="name">audit.rule.form</field>
+        <field name="model">audit.rule</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_logs" type="object" class="oe_stat_button" icon="history">
+                            <field name="log_count" widget="statinfo" string="Entries"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="model_id"/>
+                        <h1><field name="model_id" options="{'no_create': True, 'no_open': True}" placeholder="e.g. Contact"/></h1>
+                        <field name="model_name" class="text-muted"/>
+                    </div>
+                    <group>
+                        <group string="Log">
+                            <field name="log_create"/>
+                            <field name="log_write"/>
+                            <field name="log_unlink"/>
+                            <field name="log_read"/>
+                            <field name="log_export"/>
+                            <field name="log_print"/>
+                        </group>
+                        <group string="Scope">
+                            <field name="field_mode" widget="radio"/>
+                            <field name="field_ids" widget="many2many_tags" invisible="field_mode == 'all'"
+                                   required="field_mode != 'all'" options="{'no_create': True}"/>
+                            <field name="masked_field_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="retention_days"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info mb-0" role="status">
+                        Passwords, tokens, keys and secrets are never stored, only "changed". On records of this model,
+                        Security Officers find <b>Audit History</b> in the Actions menu.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="audit_rule_view_search" model="ir.ui.view">
+        <field name="name">audit.rule.search</field>
+        <field name="model">audit.rule</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="model_id"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_audit_rule" model="ir.actions.act_window">
+        <field name="name">Audit Rules</field>
+        <field name="res_model">audit.rule</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Choose the records to audit</p>
+            <p>One rule per model: what to log (changes, deletions, opens, exports, prints), which fields, and for how long.
+                Security changes are logged without any rule.</p>
+        </field>
+    </record>
+</odoo>

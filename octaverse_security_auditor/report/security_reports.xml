@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_security_summary" model="ir.actions.report">
+        <field name="name">Security Executive Summary</field>
+        <field name="model">security.scan</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">octaverse_security_auditor.report_security_summary</field>
+        <field name="print_report_name">'Security Summary - %s' % (object.date.strftime('%Y-%m-%d'))</field>
+        <field name="binding_model_id" ref="model_security_scan"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[Command.link(ref('group_security_auditor'))]"/>
+    </record>
+    <record id="action_report_security_detail" model="ir.actions.report">
+        <field name="name">Security Findings Report</field>
+        <field name="model">security.scan</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">octaverse_security_auditor.report_security_detail</field>
+        <field name="print_report_name">'Security Findings - %s' % (object.date.strftime('%Y-%m-%d'))</field>
+        <field name="binding_model_id" ref="model_security_scan"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[Command.link(ref('group_security_auditor'))]"/>
+    </record>
+
+    <template id="report_security_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="scan">
+                <t t-call="web.external_layout">
+                    <t t-set="v" t-value="scan._dashboard_values()"/>
+                    <div class="page" style="font-size:13px">
+                        <h2 style="margin-bottom:2px">Security Executive Summary</h2>
+                        <div class="text-muted" style="margin-bottom:18px">
+                            <t t-out="scan.env.cr.dbname"/> · scan of <span t-field="scan.date" t-options="{'format': 'MMM d, y h:mm a'}"/> · <t t-out="scan.checks_run"/> checks run,
+                            <t t-out="scan.checks_skipped"/> not checked</div>
+                        <table style="width:100%;margin-bottom:18px"><tr>
+                            <td style="width:34%;vertical-align:middle">
+                                <div t-att-style="'font-size:64px;font-weight:700;line-height:1;color:%s' % v['color']"><t t-out="scan.score"/><span style="font-size:22px;color:#64748b">/100</span></div>
+                                <div t-att-style="'font-size:18px;font-weight:700;color:%s' % v['color']" t-out="v['verdict']"/>
+                                <div class="text-muted"><t t-out="scan.new_count"/> new · <t t-out="scan.fixed_count"/> fixed since the last scan</div>
+                            </td>
+                            <td style="vertical-align:middle">
+                                <table class="table table-sm" style="margin:0">
+                                    <thead><tr><t t-foreach="v['sevs']" t-as="s"><th class="text-center" t-att-style="'border-top:4px solid %s' % s['color']" t-out="s['label']"/></t></tr></thead>
+                                    <tbody><tr><t t-foreach="v['sevs']" t-as="s"><td class="text-center" style="font-size:20px;font-weight:700" t-out="s['count']"/></t></tr></tbody>
+                                </table>
+                            </td>
+                        </tr></table>
+                        <h4>Open findings by category</h4>
+                        <table class="table table-sm">
+                            <thead><tr><th>Category</th><th class="text-end">Open</th></tr></thead>
+                            <tbody><tr t-foreach="v['cats']" t-as="c"><td t-out="c['label']"/><td class="text-end" t-out="c['total']"/></tr></tbody>
+                        </table>
+                        <t t-set="top" t-value="scan._report_findings(('open',)).filtered(lambda f: f.severity in ('critical', 'high'))[:12]"/>
+                        <h4 t-if="top">Critical and high findings</h4>
+                        <table class="table table-sm" t-if="top">
+                            <thead><tr><th>Severity</th><th>Check</th><th>Finding</th><th>Owner</th><th>Due</th></tr></thead>
+                            <tbody><tr t-foreach="top" t-as="f">
+                                <td><span t-field="f.severity"/></td><td t-out="f.check_code"/><td t-out="f.name"/>
+                                <td t-out="f.owner_id.name or ''"/><td><span t-field="f.due_date"/></td></tr></tbody>
+                        </table>
+                        <t t-set="acc" t-value="scan._report_findings(('accepted',))"/>
+                        <p t-if="acc"><b><t t-out="len(acc)"/> accepted risk(s)</b> count at half weight until they expire.</p>
+                        <t t-set="skipped" t-value="scan.result_ids.filtered(lambda r: r.status in ('skipped', 'error'))"/>
+                        <h4 t-if="skipped">Not checked</h4>
+                        <ul t-if="skipped"><li t-foreach="skipped" t-as="r"><b t-out="r.check_code"/>: <t t-out="r.note"/></li></ul>
+                        <p class="text-muted" style="margin-top:16px">Score: 100 minus 20 per critical, 10 per high, 4 per medium and 1 per low finding. Further findings
+                            of the same check add a quarter each, up to twice its weight; each category takes at most 40 points. Accepted risks count half. A scan checks configuration and code it can see; it is not a penetration test.</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_security_detail">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="scan">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size:12px">
+                        <h2>Security Findings Report</h2>
+                        <div class="text-muted" style="margin-bottom:14px"><t t-out="scan.env.cr.dbname"/> · scan of <span t-field="scan.date" t-options="{'format': 'MMM d, y h:mm a'}"/> · score <b t-out="scan.score"/>/100</div>
+                        <t t-set="findings" t-value="scan._report_findings()"/>
+                        <t t-foreach="scan._report_categories(findings)" t-as="cat">
+                            <h4 style="margin-top:18px" t-out="scan._category_label(cat)"/>
+                            <t t-foreach="findings.filtered(lambda f: f.category == cat)" t-as="f">
+                                <div style="border-left:4px solid #cbd5e1;padding:6px 10px;margin:8px 0;page-break-inside:avoid">
+                                    <div><b><span t-field="f.severity"/> · <t t-out="f.check_code"/></b> · <t t-out="f.name"/>
+                                        <span t-if="f.state == 'accepted'" class="text-muted"> (accepted until <span t-field="f.accept_until"/>)</span></div>
+                                    <div style="margin-top:3px" t-out="f.evidence"/>
+                                    <div class="text-muted" style="margin-top:3px"><b>Fix:</b> <t t-out="f.remediation"/></div>
+                                    <div class="text-muted" t-if="f.owner_id or f.due_date">Owner: <t t-out="f.owner_id.name or '-'"/> · due <span t-field="f.due_date"/></div>
+                                </div>
+                            </t>
+                        </t>
+                        <h4 style="margin-top:20px;page-break-before:always">All checks in this scan</h4>
+                        <table class="table table-sm">
+                            <thead><tr><th>Check</th><th>Name</th><th>Result</th><th class="text-end">Problems</th><th>Note</th></tr></thead>
+                            <tbody><tr t-foreach="scan.result_ids" t-as="r">
+                                <td t-out="r.check_code"/><td t-out="r.check_name"/><td><span t-field="r.status"/></td>
+                                <td class="text-end" t-out="r.count"/><td t-out="r.note or ''"/></tr></tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

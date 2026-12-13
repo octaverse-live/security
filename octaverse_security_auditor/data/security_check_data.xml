@@ -1,0 +1,381 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="check_usr_001" model="security.check">
+        <field name="code">USR-001</field>
+        <field name="sequence">10</field>
+        <field name="name">Guessable passwords</field>
+        <field name="category">users</field>
+        <field name="severity">critical</field>
+        <field name="description">Administrators and the 'admin' and 'demo' logins are tried against their own login and the usual defaults. A guessable administrator password gives full control of the database.</field>
+        <field name="remediation">Ask the user to change the password now (Preferences › Account Security), or set a new one from Settings › Users. Then require 2FA (USR-002) and a minimum length (USR-005).</field>
+    </record>
+    <record id="check_usr_002" model="security.check">
+        <field name="code">USR-002</field>
+        <field name="sequence">20</field>
+        <field name="name">Internal users without two-factor authentication</field>
+        <field name="category">users</field>
+        <field name="severity">high</field>
+        <field name="fix_label">Require 2FA for internal users</field>
+        <field name="description">Internal users who log in with a password only, while 2FA is not enforced. A phished or reused password is then enough to log in.</field>
+        <field name="remediation">Settings › Permissions › Two-factor Authentication: enforce it for employees (needs the auth_totp_mail module). Each user is asked to set up an authenticator app at their next login.</field>
+    </record>
+    <record id="check_usr_003" model="security.check">
+        <field name="code">USR-003</field>
+        <field name="sequence">30</field>
+        <field name="name">Active users who haven't logged in for a long time</field>
+        <field name="category">users</field>
+        <field name="severity">medium</field>
+        <field name="threshold">90</field>
+        <field name="threshold_label">Days without login</field>
+        <field name="fix_label">Archive these users</field>
+        <field name="description">Accounts nobody uses are rarely watched: a leaked password goes unnoticed, and leavers keep access.</field>
+        <field name="remediation">Archive the user (Settings › Users › Action › Archive). Archiving keeps their history; they can be restored later.</field>
+    </record>
+    <record id="check_usr_004" model="security.check">
+        <field name="code">USR-004</field>
+        <field name="sequence">40</field>
+        <field name="name">Old or non-expiring API keys</field>
+        <field name="category">users</field>
+        <field name="severity">medium</field>
+        <field name="threshold">180</field>
+        <field name="threshold_label">Maximum key age (days)</field>
+        <field name="fix_label">Revoke these keys</field>
+        <field name="description">API keys are passwords for scripts and integrations. Old keys are often left in forgotten scripts, and keys without an expiry date never stop working.</field>
+        <field name="remediation">Revoke the key (the user's Preferences › Account Security › API Keys, or the one-click fix), then create a new key with an expiry date for the integrations that still need one.</field>
+    </record>
+    <record id="check_usr_005" model="security.check">
+        <field name="code">USR-005</field>
+        <field name="sequence">50</field>
+        <field name="name">Short minimum password length</field>
+        <field name="category">users</field>
+        <field name="severity">medium</field>
+        <field name="threshold">12</field>
+        <field name="threshold_label">Minimum length</field>
+        <field name="fix_label">Set the minimum length</field>
+        <field name="description">A short minimum length allows passwords that can be guessed or cracked quickly.</field>
+        <field name="remediation">Settings › Permissions › Password Policy: set the minimum length to 12 or more (needs the auth_password_policy module). It applies when passwords are set or changed.</field>
+    </record>
+    <record id="check_usr_006" model="security.check">
+        <field name="code">USR-006</field>
+        <field name="sequence">60</field>
+        <field name="name">The 'admin' login is still in use</field>
+        <field name="category">users</field>
+        <field name="severity">medium</field>
+        <field name="description">'admin' is the first login any attacker tries, so it only leaves the password to guess.</field>
+        <field name="remediation">Settings › Users › Administrator: change the Login to the person's email address.</field>
+    </record>
+    <record id="check_prv_001" model="security.check">
+        <field name="code">PRV-001</field>
+        <field name="sequence">70</field>
+        <field name="name">Too many users with Settings rights</field>
+        <field name="category">privileges</field>
+        <field name="severity">high</field>
+        <field name="threshold">3</field>
+        <field name="threshold_label">Maximum administrators</field>
+        <field name="description">Settings rights (Administration / Settings) allow changing any user's rights, installing modules and running code. Each extra administrator is another account whose compromise is total.</field>
+        <field name="remediation">Keep only the people who configure Odoo as administrators. Give the others the application rights they need (for example Accounting / Administrator) instead.</field>
+    </record>
+    <record id="check_prv_002" model="security.check">
+        <field name="code">PRV-002</field>
+        <field name="sequence">80</field>
+        <field name="name">Non-administrators who can export data</field>
+        <field name="category">privileges</field>
+        <field name="severity">medium</field>
+        <field name="description">Odoo 20 makes exporting a permission of its own (Export: Allowed). Anyone who has it can download every list they can see, contacts, bank accounts and prices included, as a spreadsheet.</field>
+        <field name="remediation">Settings › Users › the user › Export: remove Allowed unless their job needs it. Exports are logged by the Audit Log app if it is installed.</field>
+    </record>
+    <record id="check_prv_003" model="security.check">
+        <field name="code">PRV-003</field>
+        <field name="sequence">90</field>
+        <field name="name">Portal users with internal groups</field>
+        <field name="category">privileges</field>
+        <field name="severity">high</field>
+        <field name="description">Portal users are outsiders (customers, vendors). An internal group gives them access meant for employees.</field>
+        <field name="remediation">Remove the internal groups from the portal user, or make the person an internal user if that's what they are.</field>
+    </record>
+    <record id="check_prv_004" model="security.check">
+        <field name="code">PRV-004</field>
+        <field name="sequence">100</field>
+        <field name="name">Non-administrators allowed in every company</field>
+        <field name="category">privileges</field>
+        <field name="severity">medium</field>
+        <field name="description">In a multi-company database, access to every company should be the exception.</field>
+        <field name="remediation">Settings › Users › the user › Allowed Companies: keep only the companies they work for.</field>
+    </record>
+    <record id="check_acc_001" model="security.check">
+        <field name="code">ACC-001</field>
+        <field name="sequence">110</field>
+        <field name="name">Custom models without access rights</field>
+        <field name="category">access</field>
+        <field name="severity">medium</field>
+        <field name="description">A model with no access line can only be used by code running as superuser. It usually means sudo() is used where an access right should be.</field>
+        <field name="remediation">Add access lines for the model in the module's security CSV, and remove the sudo() calls that work around them.</field>
+    </record>
+    <record id="check_acc_002" model="security.check">
+        <field name="code">ACC-002</field>
+        <field name="sequence">120</field>
+        <field name="name">Portal or public users can change or delete records</field>
+        <field name="category">access</field>
+        <field name="severity">high</field>
+        <field name="description">Custom access lines that let portal users or anonymous visitors update or delete records. Without a domain, that means every record of the model.</field>
+        <field name="remediation">Remove update and delete from the access line, or limit it with a domain to the user's own records, and test it as a portal user.</field>
+    </record>
+    <record id="check_acc_003" model="security.check">
+        <field name="code">ACC-003</field>
+        <field name="sequence">130</field>
+        <field name="name">Disabled record rules</field>
+        <field name="category">access</field>
+        <field name="severity">high</field>
+        <field name="description">A record rule that applies to everyone (no group) is archived. Every user who can access the model then sees all its records, across companies too.</field>
+        <field name="remediation">Unarchive the rule (Settings › Technical › Access), or replace it with a rule that fits. Find out who disabled it and why.</field>
+    </record>
+    <record id="check_acc_004" model="security.check">
+        <field name="code">ACC-004</field>
+        <field name="sequence">140</field>
+        <field name="name">Portal or public users can read every record</field>
+        <field name="category">access</field>
+        <field name="severity">high</field>
+        <field name="description">A custom access line gives portal users or anonymous visitors read access with no domain.</field>
+        <field name="remediation">Add a domain that limits portal users to their own records, for example [('partner_id', 'child_of', user.commercial_partner_id.id)].</field>
+    </record>
+    <record id="check_srv_001" model="security.check">
+        <field name="code">SRV-001</field>
+        <field name="sequence">150</field>
+        <field name="name">Database manager reachable</field>
+        <field name="category">server</field>
+        <field name="severity">critical</field>
+        <field name="skip_on_odoo_sh" eval="True"/>
+        <field name="description">With list_db on, /web/database/manager is open to anyone who can reach the site. With the master password, it lists, downloads, restores and drops databases.</field>
+        <field name="remediation">In the Odoo configuration file set list_db = False and restart Odoo. Use the command line or your hosting panel for backups.</field>
+    </record>
+    <record id="check_srv_002" model="security.check">
+        <field name="code">SRV-002</field>
+        <field name="sequence">160</field>
+        <field name="name">Weak or plain-text master password</field>
+        <field name="category">server</field>
+        <field name="severity">critical</field>
+        <field name="skip_on_odoo_sh" eval="True"/>
+        <field name="description">The master password (admin_passwd) protects database management. The default 'admin', or a short password stored in plain text, gives it to anyone.</field>
+        <field name="remediation">Set a long random master password from the database manager (it is stored hashed), or set admin_passwd in the configuration file to a hash. Then turn the database manager off (SRV-001).</field>
+    </record>
+    <record id="check_srv_003" model="security.check">
+        <field name="code">SRV-003</field>
+        <field name="sequence">170</field>
+        <field name="name">No database filter on a multi-database server</field>
+        <field name="category">server</field>
+        <field name="severity">medium</field>
+        <field name="skip_on_odoo_sh" eval="True"/>
+        <field name="description">Without dbfilter, every database on the server can be selected from this site's URL.</field>
+        <field name="remediation">Set dbfilter in the configuration file, for example dbfilter = ^%d$ to match the database to the domain name, or db_name for a single database.</field>
+    </record>
+    <record id="check_srv_004" model="security.check">
+        <field name="code">SRV-004</field>
+        <field name="sequence">180</field>
+        <field name="name">proxy_mode off behind a proxy</field>
+        <field name="category">server</field>
+        <field name="severity">medium</field>
+        <field name="skip_on_odoo_sh" eval="True"/>
+        <field name="description">Behind a reverse proxy without proxy_mode, Odoo sees the proxy's IP address for every user, so logs, audit trails and login rate limits are blind.</field>
+        <field name="remediation">Set proxy_mode = True in the configuration file and make the proxy send X-Forwarded-For, X-Forwarded-Host and X-Forwarded-Proto.</field>
+    </record>
+    <record id="check_srv_005" model="security.check">
+        <field name="code">SRV-005</field>
+        <field name="sequence">190</field>
+        <field name="name">Single-process server (workers = 0)</field>
+        <field name="category">server</field>
+        <field name="severity">medium</field>
+        <field name="skip_on_odoo_sh" eval="True"/>
+        <field name="description">Without workers, Odoo runs as one process with no per-request memory or time limits: one heavy report slows every user, and a runaway request is never stopped.</field>
+        <field name="remediation">Set workers to (2 x CPU cores) + 1 in the configuration file, with limit_memory_soft, limit_memory_hard and limit_time_real, and restart Odoo.</field>
+    </record>
+    <record id="check_srv_006" model="security.check">
+        <field name="code">SRV-006</field>
+        <field name="sequence">200</field>
+        <field name="name">Site not served over HTTPS</field>
+        <field name="category">server</field>
+        <field name="severity">medium</field>
+        <field name="description">Over plain HTTP, passwords and session cookies cross the network unencrypted.</field>
+        <field name="remediation">Put a TLS certificate on the reverse proxy (Let's Encrypt is free), redirect HTTP to HTTPS, and set web.base.url to the https:// address.</field>
+    </record>
+    <record id="check_srv_007" model="security.check">
+        <field name="code">SRV-007</field>
+        <field name="sequence">210</field>
+        <field name="name">Server started in developer mode</field>
+        <field name="category">server</field>
+        <field name="severity">high</field>
+        <field name="skip_on_odoo_sh" eval="True"/>
+        <field name="description">--dev turns on development options: auto-reload, templates read from disk, and the debugger on errors.</field>
+        <field name="remediation">Remove --dev (or dev_mode) from the service command or configuration file and restart Odoo.</field>
+    </record>
+    <record id="check_exp_001" model="security.check">
+        <field name="code">EXP-001</field>
+        <field name="sequence">220</field>
+        <field name="name">Public attachments on business records</field>
+        <field name="category">data</field>
+        <field name="severity">high</field>
+        <field name="fix_label">Make these attachments private</field>
+        <field name="description">Attachments marked public can be downloaded by anyone with the link, without logging in. Business documents (invoices, contracts, payslips) shouldn't be public.</field>
+        <field name="remediation">Make them private (the one-click fix sets Public to off), then find out which feature or import made them public.</field>
+    </record>
+    <record id="check_exp_002" model="security.check">
+        <field name="code">EXP-002</field>
+        <field name="sequence">230</field>
+        <field name="name">Open sign-up</field>
+        <field name="category">data</field>
+        <field name="severity">high</field>
+        <field name="description">Free sign-up lets anyone create an account. If the template user for new accounts is an internal user, every sign-up gets employee access.</field>
+        <field name="remediation">Settings › Customer Account: choose 'On invitation', or make sure the default template user is a portal user.</field>
+    </record>
+    <record id="check_exp_003" model="security.check">
+        <field name="code">EXP-003</field>
+        <field name="sequence">240</field>
+        <field name="name">Outgoing mail server without TLS</field>
+        <field name="category">data</field>
+        <field name="severity">medium</field>
+        <field name="description">Without encryption, the mail server login and every email Odoo sends cross the network in clear text.</field>
+        <field name="remediation">Settings › Technical › Outgoing Mail Servers: set Connection Encryption to TLS (STARTTLS) or SSL/TLS, and the matching port (587 or 465).</field>
+    </record>
+    <record id="check_aut_001" model="security.check">
+        <field name="code">AUT-001</field>
+        <field name="sequence">250</field>
+        <field name="name">Server actions with code written in the interface</field>
+        <field name="category">automation</field>
+        <field name="severity">low</field>
+        <field name="threshold">30</field>
+        <field name="threshold_label">Recently changed (days)</field>
+        <field name="description">Code in server and automated actions runs inside Odoo with broad rights. Code created or edited in the interface is outside version control and code review; recent changes deserve a look.</field>
+        <field name="remediation">Review the code, check who changed it and why (the Audit Log shows each change), and move permanent logic into a module under version control.</field>
+    </record>
+    <record id="check_aut_002" model="security.check">
+        <field name="code">AUT-002</field>
+        <field name="sequence">260</field>
+        <field name="name">Scheduled actions running as an administrator</field>
+        <field name="category">automation</field>
+        <field name="severity">low</field>
+        <field name="description">A custom scheduled action that runs as an administrator has every right, so a bug or a malicious change does the most damage.</field>
+        <field name="remediation">Create a technical user with only the rights the job needs, and run the scheduled action as that user.</field>
+    </record>
+    <record id="check_mod_001" model="security.check">
+        <field name="code">MOD-001</field>
+        <field name="sequence">270</field>
+        <field name="name">Demo data loaded</field>
+        <field name="category">modules</field>
+        <field name="severity">critical</field>
+        <field name="description">Demo data adds sample users, partners and records, some with well-known passwords. It doesn't belong in a database with real data.</field>
+        <field name="remediation">Demo data can't be removed cleanly. Create a new database without demo data and move to it, or at least archive the demo users and change their passwords.</field>
+    </record>
+    <record id="check_mod_002" model="security.check">
+        <field name="code">MOD-002</field>
+        <field name="sequence">280</field>
+        <field name="name">Test or developer modules installed</field>
+        <field name="category">modules</field>
+        <field name="severity">high</field>
+        <field name="description">Test modules add models, routes and data meant only for Odoo's own test suite. base_import_module lets administrators upload data modules.</field>
+        <field name="remediation">Uninstall test modules. Keep base_import_module only if you upload data modules, and limit who has Settings rights.</field>
+    </record>
+    <record id="check_mod_003" model="security.check">
+        <field name="code">MOD-003</field>
+        <field name="sequence">290</field>
+        <field name="name">Custom modules without author or version</field>
+        <field name="category">modules</field>
+        <field name="severity">low</field>
+        <field name="description">Without an author and a version, nobody can tell who maintains a module or which code is running.</field>
+        <field name="remediation">Set author and version (20.0.x.y.z) in the module's __manifest__.py, and keep the code in version control.</field>
+    </record>
+    <record id="check_mod_004" model="security.check">
+        <field name="code">MOD-004</field>
+        <field name="sequence">300</field>
+        <field name="name">Modules with a published security advisory</field>
+        <field name="category">modules</field>
+        <field name="severity">high</field>
+        <field name="description">Installed modules that appear in the advisory feed shipped with this app, at a version older than the fix.</field>
+        <field name="remediation">Update the module to the fixed version and restart Odoo. The feed is updated with each release of this app.</field>
+    </record>
+    <record id="check_cod_001" model="security.check">
+        <field name="code">COD-001</field>
+        <field name="sequence">310</field>
+        <field name="name">SQL built by string formatting</field>
+        <field name="category">code</field>
+        <field name="severity">critical</field>
+        <field name="scan_type">code</field>
+        <field name="description">A query assembled with %, +, .format() or an f-string and passed to cr.execute() is open to SQL injection if any part comes from a user.</field>
+        <field name="remediation">Pass values as parameters: cr.execute('... WHERE name = %s', [name]), or use odoo.tools.SQL. Table and column names go through SQL.identifier().</field>
+    </record>
+    <record id="check_cod_002" model="security.check">
+        <field name="code">COD-002</field>
+        <field name="sequence">320</field>
+        <field name="name">Public routes that call sudo()</field>
+        <field name="category">code</field>
+        <field name="severity">high</field>
+        <field name="scan_type">code</field>
+        <field name="description">Routes with auth='public' or auth='none' are reachable by anyone. A sudo() in them bypasses every access right.</field>
+        <field name="remediation">Require login (auth='user'), or validate the input strictly (an access token, a signed link) and read only the fields needed.</field>
+    </record>
+    <record id="check_cod_003" model="security.check">
+        <field name="code">COD-003</field>
+        <field name="sequence">330</field>
+        <field name="name">POST routes without CSRF protection</field>
+        <field name="category">code</field>
+        <field name="severity">medium</field>
+        <field name="scan_type">code</field>
+        <field name="description">csrf=False on an HTTP route that accepts POST lets another site submit forms on behalf of a logged-in user.</field>
+        <field name="remediation">Remove csrf=False and send the csrf_token with the form, or use type='jsonrpc' routes for API calls.</field>
+    </record>
+    <record id="check_cod_004" model="security.check">
+        <field name="code">COD-004</field>
+        <field name="sequence">340</field>
+        <field name="name">Unescaped HTML (t-raw, Markup on formatted strings)</field>
+        <field name="category">code</field>
+        <field name="severity">medium</field>
+        <field name="scan_type">code</field>
+        <field name="description">t-raw and Markup() around a formatted string insert values into HTML without escaping: cross-site scripting if a value comes from a user.</field>
+        <field name="remediation">Use t-out, and build HTML with Markup('&lt;b&gt;%s&lt;/b&gt;') % value or Markup(...).format(value), which escape the inserted values.</field>
+    </record>
+    <record id="check_cod_005" model="security.check">
+        <field name="code">COD-005</field>
+        <field name="sequence">350</field>
+        <field name="name">eval() or exec()</field>
+        <field name="category">code</field>
+        <field name="severity">high</field>
+        <field name="scan_type">code</field>
+        <field name="description">eval() and exec() run arbitrary Python. With user input, that's remote code execution.</field>
+        <field name="remediation">Parse data with ast.literal_eval or json, or use odoo.tools.safe_eval with a minimal context.</field>
+    </record>
+    <record id="check_cod_006" model="security.check">
+        <field name="code">COD-006</field>
+        <field name="sequence">360</field>
+        <field name="name">Hardcoded secrets</field>
+        <field name="category">code</field>
+        <field name="severity">high</field>
+        <field name="scan_type">code</field>
+        <field name="description">Passwords, tokens and API keys written in source code end up in version control, backups and every copy of the module.</field>
+        <field name="remediation">Move the secret to a system parameter or an environment variable, and rotate it, since the old value has been exposed.</field>
+    </record>
+    <record id="check_aud_001" model="security.check">
+        <field name="code">AUD-001</field>
+        <field name="sequence">370</field>
+        <field name="name">No audit log</field>
+        <field name="category">audit</field>
+        <field name="severity">medium</field>
+        <field name="description">Without an audit log, nobody can tell who changed user rights, bank accounts or settings, beyond the chatter of a few tracked fields.</field>
+        <field name="remediation">Install Octaverse Audit Log (free) and add rules for bank accounts and journal entries.</field>
+    </record>
+    <record id="check_aud_002" model="security.check">
+        <field name="code">AUD-002</field>
+        <field name="sequence">380</field>
+        <field name="name">Audit log integrity</field>
+        <field name="category">audit</field>
+        <field name="severity">critical</field>
+        <field name="description">The audit log's hash chain shows whether entries were edited, removed or inserted outside Odoo.</field>
+        <field name="remediation">Treat a broken chain as an incident: compare with your SIEM copy, review database access, and check the Audit Log's critical alert.</field>
+    </record>
+    <record id="check_aud_003" model="security.check">
+        <field name="code">AUD-003</field>
+        <field name="sequence">390</field>
+        <field name="name">Sensitive models without an audit rule</field>
+        <field name="category">audit</field>
+        <field name="severity">medium</field>
+        <field name="description">Bank accounts, journal entries, payments and employee records are the most valuable targets. Changes to them should be logged.</field>
+        <field name="remediation">Audit Log › Configuration › Audit Rules: add a rule for the model.</field>
+    </record>
+</odoo>

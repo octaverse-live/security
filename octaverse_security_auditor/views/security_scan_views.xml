@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="scan_dashboard">
+        <div class="o_security_dashboard" style="font-family:inherit">
+            <t t-set="box" t-value="'background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px'"/>
+            <t t-set="cap" t-value="'font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#64748b;margin-bottom:10px'"/>
+            <div style="display:grid;grid-template-columns:340px 1fr;gap:16px;margin-bottom:16px">
+                <div t-att-style="box">
+                    <div style="display:flex;align-items:center;gap:18px">
+                        <svg width="150" height="150" viewBox="0 0 150 150">
+                            <circle cx="75" cy="75" r="58" fill="none" stroke="#e5e7eb" stroke-width="14"/>
+                            <circle cx="75" cy="75" r="58" fill="none" t-att-stroke="color" stroke-width="14" stroke-linecap="round"
+                                    t-att-stroke-dasharray="dash" transform="rotate(-90 75 75)"/>
+                            <text x="75" y="88" text-anchor="middle" font-size="42" font-weight="700" fill="#111827" t-out="score"/>
+                        </svg>
+                        <div>
+                            <div style="font-size:13px;color:#64748b">Security score</div>
+                            <div t-att-style="'font-size:22px;font-weight:700;color:%s' % color" t-out="verdict"/>
+                            <div style="font-size:12px;color:#64748b;margin-top:8px">
+                                <t t-out="scan.new_count"/> new · <t t-out="scan.fixed_count"/> fixed since the last scan</div>
+                            <div style="font-size:12px;color:#64748b">
+                                <t t-out="scan.checks_run"/> checks run · <t t-out="not_checked"/> not checked</div>
+                        </div>
+                    </div>
+                </div>
+                <div t-att-style="box">
+                    <div t-att-style="cap">Open findings by severity</div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap">
+                        <t t-foreach="sevs" t-as="s">
+                            <div t-att-style="'flex:1;min-width:88px;padding:10px 12px;border-radius:10px;background:#f8fafc;border-top:4px solid %s' % s['color']">
+                                <div style="font-size:28px;font-weight:700;color:#111827" t-out="s['count']"/>
+                                <div style="font-size:12px;color:#64748b" t-out="s['label']"/>
+                            </div>
+                        </t>
+                    </div>
+                    <div t-att-style="cap + ';margin-top:16px'">Score trend</div>
+                    <t t-if="len(points) &gt; 1">
+                        <svg width="100%" style="display:block;max-height:150px" t-att-viewBox="'-6 -8 %s %s' % (tw + 12, th + 28)">
+                            <polyline t-att-points="polyline" fill="none" t-att-stroke="color" stroke-width="3" stroke-linejoin="round"/>
+                            <t t-foreach="points" t-as="p"><circle t-att-cx="p[0]" t-att-cy="p[1]" r="4" t-att-fill="color"/></t>
+                            <text x="0" t-att-y="th + 16" font-size="13" fill="#64748b" t-out="trend_from"/>
+                            <text t-att-x="tw" t-att-y="th + 16" font-size="13" fill="#64748b" text-anchor="end" t-out="trend_to"/>
+                        </svg>
+                    </t>
+                    <div t-else="" style="font-size:13px;color:#64748b">Run more scans to see a trend.</div>
+                </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 340px;gap:16px">
+                <div t-att-style="box">
+                    <div t-att-style="cap">Open findings by category</div>
+                    <t t-foreach="cats" t-as="c">
+                        <div style="display:flex;align-items:center;gap:10px;margin:7px 0">
+                            <div style="width:200px;font-size:13px;color:#334155" t-out="c['label']"/>
+                            <div style="flex:1;background:#f1f5f9;border-radius:6px;overflow:hidden;line-height:0;height:12px">
+                                <t t-foreach="c['segs']" t-as="g">
+                                    <span t-att-title="'%s %s' % (g['n'], g['sev'])" t-att-style="'display:inline-block;height:12px;width:%s;background:%s' % (g['width'], g['color'])"/>
+                                </t>
+                            </div>
+                            <div style="width:28px;text-align:right;font-size:13px;font-weight:600" t-out="c['total']"/>
+                        </div>
+                    </t>
+                    <div t-if="not cats" style="font-size:13px;color:#64748b">No open findings.</div>
+                </div>
+                <div t-att-style="box">
+                    <div t-att-style="cap">Overdue by owner</div>
+                    <t t-foreach="overdue" t-as="o">
+                        <div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0">
+                            <span t-out="o[0]"/><b style="color:#b91c1c" t-out="o[1]"/>
+                        </div>
+                    </t>
+                    <div t-if="not overdue" style="font-size:13px;color:#64748b">Nothing overdue.</div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <record id="security_scan_view_form" model="ir.ui.view">
+        <field name="name">security.scan.form</field>
+        <field name="model">security.scan</field>
+        <field name="arch" type="xml">
+            <form string="Security Scan" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_run_scan" type="object" string="Run Scan" class="btn-primary"/>
+                    <button name="action_run_code_scan" type="object" string="Scan Custom Code"/>
+                    <button name="action_set_baseline" type="object" string="Set as Baseline" invisible="is_baseline"/>
+                    <button name="%(action_report_security_summary)d" type="action" string="Executive Summary (PDF)"/>
+                    <button name="%(action_report_security_detail)d" type="action" string="Detailed Report (PDF)"/>
+                    <button name="action_export_xlsx" type="object" string="Export to Excel"/>
+                    <button name="action_open_findings" type="object" string="Open Findings"/>
+                </header>
+                <div class="o_security_scan_page px-4 py-3">
+                    <widget name="web_ribbon" title="Baseline" bg_color="text-bg-info" invisible="not is_baseline"/>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                        <div class="text-muted">
+                            <field name="trigger" class="oe_inline"/> · <field name="user_id" class="oe_inline"/> ·
+                            <field name="duration" class="oe_inline"/> s · <field name="hosting" class="oe_inline"/>
+                        </div>
+                    </div>
+                    <field name="dashboard_html" nolabel="1" invisible="scan_type != 'config'" class="w-100"/>
+                    <field name="scan_type" invisible="1"/>
+                    <field name="is_baseline" invisible="1"/>
+                    <group invisible="not baseline_id or is_baseline" string="Compared with the baseline">
+                        <field name="baseline_id"/>
+                        <field name="baseline_new"/>
+                        <field name="baseline_resolved"/>
+                    </group>
+                    <notebook>
+                        <page string="Checks" name="checks">
+                            <field name="result_ids" nolabel="1">
+                                <list decoration-danger="status == 'failed'" decoration-muted="status == 'skipped'" decoration-warning="status == 'error'">
+                                    <field name="check_code" string="Check"/>
+                                    <field name="check_name"/>
+                                    <field name="category"/>
+                                    <field name="status" widget="badge" decoration-danger="status == 'failed'" decoration-success="status == 'passed'"
+                                           decoration-warning="status == 'error'"/>
+                                    <field name="count"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="security_scan_view_list" model="ir.ui.view">
+        <field name="name">security.scan.list</field>
+        <field name="model">security.scan</field>
+        <field name="arch" type="xml">
+            <list string="Scans" create="0">
+                <field name="date"/>
+                <field name="scan_type"/>
+                <field name="trigger"/>
+                <field name="score" decoration-danger="score &lt; 50" decoration-warning="score &gt;= 50 and score &lt; 80" decoration-success="score &gt;= 80"/>
+                <field name="critical_count"/>
+                <field name="high_count"/>
+                <field name="medium_count"/>
+                <field name="low_count"/>
+                <field name="new_count"/>
+                <field name="fixed_count"/>
+                <field name="checks_skipped" string="Not Checked"/>
+                <field name="duration" optional="hide"/>
+                <field name="is_baseline" widget="boolean_toggle" readonly="1" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="security_scan_view_graph" model="ir.ui.view">
+        <field name="name">security.scan.graph</field>
+        <field name="model">security.scan</field>
+        <field name="arch" type="xml">
+            <graph string="Score Trend" type="bar">
+                <field name="date" interval="week"/>
+                <field name="score" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="security_scan_view_search" model="ir.ui.view">
+        <field name="name">security.scan.search</field>
+        <field name="model">security.scan</field>
+        <field name="arch" type="xml">
+            <search>
+                <filter name="filter_config" string="Configuration" domain="[('scan_type', '=', 'config')]"/>
+                <filter name="filter_code" string="Custom Code" domain="[('scan_type', '=', 'code')]"/>
+                <filter name="filter_baseline" string="Baseline" domain="[('is_baseline', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_security_scan" model="ir.actions.act_window">
+        <field name="name">Scan History</field>
+        <field name="res_model">security.scan</field>
+        <field name="view_mode">list,graph,form</field>
+        <field name="context">{'search_default_filter_config': 1}</field>
+    </record>
+
+    <record id="action_security_overview" model="ir.actions.server">
+        <field name="name">Overview</field>
+        <field name="model_id" ref="model_security_scan"/>
+        <field name="group_ids" eval="[Command.link(ref('group_security_auditor'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_overview()</field>
+    </record>
+    <record id="action_security_run_scan" model="ir.actions.server">
+        <field name="name">Run Scan</field>
+        <field name="model_id" ref="model_security_scan"/>
+        <field name="group_ids" eval="[Command.link(ref('group_security_auditor'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_run_scan()</field>
+    </record>
+    <record id="action_security_run_code_scan" model="ir.actions.server">
+        <field name="name">Scan Custom Code</field>
+        <field name="model_id" ref="model_security_scan"/>
+        <field name="group_ids" eval="[Command.link(ref('group_security_auditor'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_run_code_scan()</field>
+    </record>
+</odoo>

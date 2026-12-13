@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="security_finding_decision_view_form" model="ir.ui.view">
+        <field name="name">security.finding.decision.form</field>
+        <field name="model">security.finding.decision</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="mode" invisible="1"/>
+                <field name="finding_ids" invisible="1"/>
+                <div class="text-muted mb-3" invisible="mode != 'accept'">
+                    The finding stays on the list and counts half in the score until the expiry date. Then it opens again.
+                </div>
+                <div class="text-muted mb-3" invisible="mode != 'false_positive'">
+                    The finding no longer counts in the score. Later scans keep it as a false positive.
+                </div>
+                <div invisible="mode != 'fix'">
+                    <p>This changes your database now. The next scan verifies the result, and each change is noted on the finding.</p>
+                    <field name="fix_summary" nolabel="1" class="fw-bold" style="white-space: pre-wrap"/>
+                </div>
+                <group invisible="mode == 'fix'">
+                    <field name="reason" placeholder="Why the risk is acceptable, and what limits it" invisible="mode != 'accept'" required="mode == 'accept'"/>
+                    <field name="reason" string="Why It's a False Positive" invisible="mode != 'false_positive'" required="mode == 'false_positive'"/>
+                    <field name="approver_id" invisible="mode != 'accept'" required="mode == 'accept'" options="{'no_create': True}"/>
+                    <field name="until" invisible="mode != 'accept'" required="mode == 'accept'"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="mode == 'fix'"/>
+                    <button name="action_confirm" type="object" string="Apply Fix" class="btn-primary" invisible="mode != 'fix'"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,27 @@
+{
+    "name": "Octaverse Audit Log",
+    "summary": "Tamper-evident audit trail: who changed, exported, printed or opened what, with old and new values, "
+    "logins and failed logins, and security changes logged automatically",
+    "version": "20.0.1.0.0",
+    "category": "Productivity",
+    "license": "LGPL-3",
+    "author": "Octaverse",
+    "maintainer": "Octaverse",
+    "website": "https://octaverse.live/knowledge-hub/odoo-audit-log-who-changed-what",
+    "support": "support@octaverse.live",
+    "depends": ["base_setup", "mail", "web"],
+    "data": [
+        "security/security.xml",
+        "security/ir.access.csv",
+        "data/ir_cron_data.xml",
+        "views/audit_log_views.xml",
+        "views/audit_rule_views.xml",
+        "views/audit_login_views.xml",
+        "views/audit_alert_views.xml",
+        "views/res_config_settings_views.xml",
+        "views/menus.xml",
+    ],
+    "images": ["static/description/banner.png"],
+    "installable": True,
+    "application": True,
+}

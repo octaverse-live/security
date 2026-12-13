@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mail_template_critical" model="mail.template">
+        <field name="name">Security Auditor: new critical findings</field>
+        <field name="model_id" ref="model_security_scan"/>
+        <field name="subject">Critical security findings in {{ object.env.cr.dbname }}</field>
+        <field name="email_from">{{ (object.env.company.email_formatted or user.email_formatted) }}</field>
+        <field name="email_to">{{ object._mail_to() }}</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="font-family:Arial,sans-serif;font-size:14px;color:#111827">
+    <p>The scan of <t t-out="object.date"/> found new <b style="color:#b91c1c">critical</b> security problems:</p>
+    <ul>
+        <t t-foreach="ctx.get('findings') or []" t-as="f">
+            <li><b t-out="f.check_code"/> · <t t-out="f.name"/></li>
+        </t>
+    </ul>
+    <p>Security score: <b t-out="object.score"/>/100.</p>
+    <p>Open them in Odoo: Security Auditor › Findings.</p>
+</div>
+        </field>
+    </record>
+    <record id="mail_template_digest" model="mail.template">
+        <field name="name">Security Auditor: weekly digest</field>
+        <field name="model_id" ref="model_security_scan"/>
+        <field name="subject">Security score {{ object.score }}/100: weekly digest for {{ object.env.cr.dbname }}</field>
+        <field name="email_from">{{ (object.env.company.email_formatted or user.email_formatted) }}</field>
+        <field name="email_to">{{ object._mail_to() }}</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="font-family:Arial,sans-serif;font-size:14px;color:#111827">
+    <p>Security score: <b t-out="object.score"/>/100
+        (<t t-out="object.new_count"/> new, <t t-out="object.fixed_count"/> fixed since the last scan).</p>
+    <table style="border-collapse:collapse">
+        <tr><td style="padding:2px 12px 2px 0">Critical</td><td><b t-out="object.critical_count"/></td></tr>
+        <tr><td style="padding:2px 12px 2px 0">High</td><td><b t-out="object.high_count"/></td></tr>
+        <tr><td style="padding:2px 12px 2px 0">Medium</td><td><b t-out="object.medium_count"/></td></tr>
+        <tr><td style="padding:2px 12px 2px 0">Low</td><td><b t-out="object.low_count"/></td></tr>
+    </table>
+    <p><t t-out="object.checks_run"/> checks run, <t t-out="object.checks_skipped"/> not checked.
+        Details in Odoo: Security Auditor › Overview.</p>
+</div>
+        </field>
+    </record>
+</odoo>

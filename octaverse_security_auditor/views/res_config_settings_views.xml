@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_security" model="ir.ui.view">
+        <field name="name">res.config.settings.form.security.auditor</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Security Auditor" name="octaverse_security_auditor" groups="octaverse_security_auditor.group_security_auditor">
+                    <block title="Scans" name="security_scan_block">
+                        <setting id="security_status" string="Security score"
+                                 help="A scan runs every week. The custom code scan runs every month.">
+                            <div class="mt8 fw-bold"><field name="security_status"/></div>
+                            <button name="action_security_overview" type="object" string="Overview" icon="arrow_forward" class="btn-link"/>
+                            <button name="action_security_checks" type="object" string="Check Library" icon="arrow_forward" class="btn-link"/>
+                        </setting>
+                        <setting id="security_digest" string="Weekly email digest"
+                                 help="Email the score and open findings to Security Auditors after each weekly scan. New critical findings are always emailed at once.">
+                            <field name="security_digest_enabled"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_security_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'octaverse_security_auditor'}</field>
+    </record>
+</odoo>
